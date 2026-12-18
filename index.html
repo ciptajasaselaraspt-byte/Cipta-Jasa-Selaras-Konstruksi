@@ -346,6 +346,7 @@
               Head Office — Pontianak
             </div>
             <p class="text-sm text-stone-600 leading-relaxed">Jl. H. Rais A. Rahman Gg. Jasapati No. 4b, Kel. Sungai Jawi, Kec. Pontianak Barat, Kalimantan Barat 78115</p>
+            <p class="text-sm font-semibold text-cjs-900 mt-2">Staf Administrasi — 0851-0806-5999</p>
           </div>
 
           <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
@@ -428,7 +429,7 @@
 
             <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition inline-flex items-center justify-center gap-2 shadow-sm">
               <i data-lucide="send" class="w-4 h-4"></i>
-              Kirim Konsultasi via WhatsApp (0813-2245-9796)
+              <span id="submitBtnText">Kirim ke Staf Administrasi (0851-0806-5999)</span>
             </button>
           </form>
         </div>
@@ -473,7 +474,16 @@
   </div>
 
   <script>
-    const WA_NUMBER = '6281322459796';
+        const WA_CONTACTS = {
+      kalbar: { number: '6285108065999', display: '0851-0806-5999', name: 'Staf Administrasi' },
+      jawa: { number: '6281322459796', display: '0813-2245-9796', name: 'Ajie Rusandi' }
+    };
+
+    function getActiveContact() {
+      const cabang = document.getElementById('cabang').value;
+      return cabang === 'Pontianak / Kalimantan Barat' ? WA_CONTACTS.kalbar : WA_CONTACTS.jawa;
+    }
+
 
     const projects = [
       {
@@ -669,9 +679,15 @@
       return `Halo PT. Cipta Jasa Selaras,\n\nSaya ingin berkonsultasi mengenai rencana proyek:\nNama: ${nama}\nInstansi: ${instansi}\nLayanan: ${layanan}\nArea Proyek: ${cabang}\nDetail: ${detail}`;
     }
 
-    function updatePreview() {
+        function updatePreview() {
       document.getElementById('msgPreview').textContent = buildMessage();
+      const contact = getActiveContact();
+      const btnText = document.getElementById('submitBtnText');
+      if (btnText) {
+        btnText.textContent = `Kirim ke ${contact.name} (${contact.display})`;
+      }
     }
+
 
     ['nama', 'instansi', 'layananPilih', 'cabang', 'detail'].forEach(id => {
       const el = document.getElementById(id);
@@ -679,11 +695,12 @@
       el.addEventListener('change', updatePreview);
     });
 
-    document.getElementById('consultForm').addEventListener('submit', (e) => {
+        document.getElementById('consultForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(buildMessage())}`;
+      const contact = getActiveContact();
+      const url = `https://wa.me/${contact.number}?text=${encodeURIComponent(buildMessage())}`;
       window.open(url, '_blank');
-      showToast('Membuka WhatsApp dengan pesan siap kirim...');
+      showToast(`Membuka WhatsApp ${contact.name} (${contact.display})...`);
     });
 
     // Init
